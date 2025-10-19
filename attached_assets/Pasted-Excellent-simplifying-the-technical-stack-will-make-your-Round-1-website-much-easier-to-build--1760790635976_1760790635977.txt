@@ -1,0 +1,165 @@
+Excellent — simplifying the **technical stack** will make your Round 1 website much easier to build and host, especially for a short-term event like **RECODEX – ALGO HUNT** 👇
+
+Here’s the **same project prompt**, but rewritten for a **simple stack (HTML + CSS + JavaScript + Google Sheets)** — no backend frameworks or complex setup needed.
+
+---
+
+## 🌐 **Simplified Prompt – ALGO HUNT Website**
+
+### 🎯 **Goal**
+
+Create a small website where each participant:
+
+1. Logs in with their name and register number
+2. Answers logic-based MCQs
+3. Uses Power Cards (Hint / Swap / Double Points)
+4. Submits answers → scores stored automatically
+
+---
+
+### ⚙️ **Tech Stack**
+
+| Part         | Tool                                       |
+| ------------ | ------------------------------------------ |
+| **Frontend** | HTML, CSS, Vanilla JavaScript              |
+| **Database** | Google Sheets (via Google Apps Script)     |
+| **Hosting**  | Google Sites / GitHub Pages / Local Server |
+| **Assets**   | JSON file for questions                    |
+
+> ✅ No React, Node.js, or Firebase needed.
+
+---
+
+### 🧩 **Pages**
+
+1. **index.html – Login Page**
+
+   * Inputs: `Name`, `Register No`
+   * Button: “Start Quiz”
+   * On click → save to `localStorage` → redirect to quiz page.
+
+2. **quiz.html – Quiz Page**
+
+   * Displays one puzzle at a time.
+   * Elements:
+
+     * Question text (from `questions.json`)
+     * Four option buttons
+     * Timer (e.g., 30 minutes total)
+     * Power Card buttons: 🧠 Hint, 🔁 Swap, ✖️ Double Points
+   * Each button:
+
+     * Hint → shows question hint text
+     * Swap → skips current question
+     * Double Points → toggles multiplier for that question
+     * Next → moves to next question
+
+3. **result.html – Result Page**
+
+   * Shows score, cards used, and “Thank you” message.
+   * Submits data to Google Sheet via a Google Apps Script endpoint.
+
+---
+
+### 💾 **Question Storage (questions.json)**
+
+```json
+[
+  {
+    "id": 1,
+    "question": "A farmer must cross a river with a wolf, goat, and cabbage...",
+    "options": ["Backtracking", "Greedy", "DFS", "Dynamic Programming"],
+    "answer": "Backtracking",
+    "hint": "Think recursive choices and constraints."
+  },
+  {
+    "id": 2,
+    "question": "Find shortest path in a weighted graph with non-negative edges.",
+    "options": ["Dijkstra", "DFS", "Bellman-Ford", "BFS"],
+    "answer": "Dijkstra",
+    "hint": "Greedy + priority queue."
+  }
+]
+```
+
+---
+
+### 🧮 **Scoring Logic**
+
+| Action                  | Points              |
+| ----------------------- | ------------------- |
+| Correct answer          | +10                 |
+| Wrong answer            | 0                   |
+| Double Points (correct) | +10 extra           |
+| Power Card used         | disable after 1 use |
+
+* Track `usedCards` and `score` in JavaScript.
+* On submit → send all data to a Google Sheet through a POST call.
+
+---
+
+### 🧠 **Power Card Implementation (Frontend Only)**
+
+```js
+let cards = { hint: 1, swap: 1, double: 1 };
+function useCard(type) {
+  if (cards[type] > 0) {
+    cards[type]--;
+    // logic for that card
+  } else {
+    alert("You already used this Power Card!");
+  }
+}
+```
+
+---
+
+### ⏱️ **Timer**
+
+A simple countdown using JavaScript:
+
+```js
+let time = 1800; // 30 minutes
+setInterval(() => {
+  time--;
+  document.getElementById("timer").textContent =
+    Math.floor(time / 60) + ":" + (time % 60).toString().padStart(2, "0");
+  if (time <= 0) submitQuiz();
+}, 1000);
+```
+
+---
+
+### 📊 **Google Sheets Integration**
+
+1. Create a Sheet with columns:
+   `Name | Reg No | Score | HintUsed | SwapUsed | DoubleUsed | TimeStamp`
+2. Go to **Extensions → Apps Script**, paste:
+
+```js
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var sheet = SpreadsheetApp.getActiveSheet();
+  sheet.appendRow([
+    data.name, data.regno, data.score,
+    data.hint, data.swap, data.double,
+    new Date()
+  ]);
+  return ContentService.createTextOutput("OK");
+}
+```
+
+3. Deploy → Web App → “Anyone can access”.
+4. Use its URL in your JS `fetch()` call to submit results.
+
+---
+
+### 🎨 **UI Theme**
+
+* Colors: **Blue (#005DFF)** and **White**
+* Rounded buttons, subtle shadows
+* Animated card effects (e.g., glow when used)
+
+---
+
+Would you like me to now generate a **ready-to-use template (HTML + CSS + JS + JSON)** that matches this simple stack and you can directly edit for your RECODEX event?
