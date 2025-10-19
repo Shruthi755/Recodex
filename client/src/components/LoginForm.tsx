@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { participantSchema, type Participant } from "@shared/schema";
 import { Code2, Trophy } from "lucide-react";
 
@@ -11,20 +12,25 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ onLogin }: LoginFormProps) {
-  const [name, setName] = useState("");
-  const [registerNo, setRegisterNo] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; registerNo?: string }>({});
+  const [formData, setFormData] = useState({
+    name: "",
+    phoneNumber: "",
+    email: "",
+    collegeName: "",
+    yearOfStudy: "",
+  });
+  const [errors, setErrors] = useState<Partial<Record<keyof Participant, string>>>({});
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    const result = participantSchema.safeParse({ name, registerNo });
+    const result = participantSchema.safeParse(formData);
     
     if (!result.success) {
-      const fieldErrors: { name?: string; registerNo?: string } = {};
+      const fieldErrors: Partial<Record<keyof Participant, string>> = {};
       result.error.errors.forEach((err) => {
-        if (err.path[0] === "name") fieldErrors.name = err.message;
-        if (err.path[0] === "registerNo") fieldErrors.registerNo = err.message;
+        const field = err.path[0] as keyof Participant;
+        fieldErrors[field] = err.message;
       });
       setErrors(fieldErrors);
       return;
@@ -34,9 +40,13 @@ export function LoginForm({ onLogin }: LoginFormProps) {
     onLogin(result.data);
   };
 
+  const updateField = (field: keyof Participant, value: string) => {
+    setFormData({ ...formData, [field]: value });
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-background to-background">
-      <Card className="w-full max-w-md p-8 space-y-6">
+      <Card className="w-full max-w-lg p-8 space-y-6">
         <div className="text-center space-y-2">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Code2 className="h-10 w-10 text-primary" />
@@ -55,8 +65,8 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               id="name"
               type="text"
               placeholder="John Doe"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={formData.name}
+              onChange={(e) => updateField("name", e.target.value)}
               data-testid="input-name"
               className="h-12"
             />
@@ -66,18 +76,73 @@ export function LoginForm({ onLogin }: LoginFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="registerNo">Register Number</Label>
+            <Label htmlFor="phoneNumber">Phone Number</Label>
             <Input
-              id="registerNo"
-              type="text"
-              placeholder="REG123456"
-              value={registerNo}
-              onChange={(e) => setRegisterNo(e.target.value)}
-              data-testid="input-register-no"
+              id="phoneNumber"
+              type="tel"
+              placeholder="9876543210"
+              value={formData.phoneNumber}
+              onChange={(e) => updateField("phoneNumber", e.target.value.replace(/\D/g, ""))}
+              data-testid="input-phone"
               className="h-12 font-mono"
+              maxLength={10}
             />
-            {errors.registerNo && (
-              <p className="text-sm text-destructive" data-testid="error-register-no">{errors.registerNo}</p>
+            {errors.phoneNumber && (
+              <p className="text-sm text-destructive" data-testid="error-phone">{errors.phoneNumber}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="email">Email Address</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="johndoe@example.com"
+              value={formData.email}
+              onChange={(e) => updateField("email", e.target.value)}
+              data-testid="input-email"
+              className="h-12"
+            />
+            {errors.email && (
+              <p className="text-sm text-destructive" data-testid="error-email">{errors.email}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="collegeName">College Name</Label>
+            <Input
+              id="collegeName"
+              type="text"
+              placeholder="ABC University"
+              value={formData.collegeName}
+              onChange={(e) => updateField("collegeName", e.target.value)}
+              data-testid="input-college"
+              className="h-12"
+            />
+            {errors.collegeName && (
+              <p className="text-sm text-destructive" data-testid="error-college">{errors.collegeName}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="yearOfStudy">Year of Study</Label>
+            <Select 
+              value={formData.yearOfStudy} 
+              onValueChange={(value) => updateField("yearOfStudy", value)}
+            >
+              <SelectTrigger className="h-12" data-testid="select-year">
+                <SelectValue placeholder="Select year" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">1st Year</SelectItem>
+                <SelectItem value="2">2nd Year</SelectItem>
+                <SelectItem value="3">3rd Year</SelectItem>
+                <SelectItem value="4">4th Year</SelectItem>
+                <SelectItem value="5">5th Year</SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.yearOfStudy && (
+              <p className="text-sm text-destructive" data-testid="error-year">{errors.yearOfStudy}</p>
             )}
           </div>
 
@@ -91,7 +156,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
         </form>
 
         <div className="text-center text-sm text-muted-foreground pt-4 border-t">
-          <p>30 minutes • 10 questions • 3 power cards</p>
+          <p>30 minutes • 15 questions • 3 power cards</p>
         </div>
       </Card>
     </div>

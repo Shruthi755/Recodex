@@ -10,12 +10,18 @@ export const questionSchema = z.object({
 
 export const participantSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
-  registerNo: z.string().min(3, "Register number is required"),
+  phoneNumber: z.string().regex(/^\d{10}$/, "Phone number must be 10 digits"),
+  email: z.string().email("Invalid email address"),
+  collegeName: z.string().min(2, "College name is required"),
+  yearOfStudy: z.string().min(1, "Year of study is required"),
 });
 
 export const quizResultSchema = z.object({
   name: z.string(),
-  registerNo: z.string(),
+  phoneNumber: z.string(),
+  email: z.string(),
+  collegeName: z.string(),
+  yearOfStudy: z.string(),
   score: z.number(),
   hintUsed: z.boolean(),
   swapUsed: z.boolean(),

@@ -86,7 +86,10 @@ export default function QuizPage() {
     
     const result: QuizResult = {
       name: participant.name,
-      registerNo: participant.registerNo,
+      phoneNumber: participant.phoneNumber,
+      email: participant.email,
+      collegeName: participant.collegeName,
+      yearOfStudy: participant.yearOfStudy,
       score,
       hintUsed,
       swapUsed,

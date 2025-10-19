@@ -35,9 +35,12 @@ export function ResultsPage({ result, onRestart }: ResultsPageProps) {
             Quiz Completed!
           </h1>
           
-          <p className="text-muted-foreground text-lg">
-            Great job, <span className="font-semibold text-foreground">{result.name}</span>!
-          </p>
+          <div className="space-y-1">
+            <p className="text-muted-foreground text-lg">
+              Great job, <span className="font-semibold text-foreground">{result.name}</span>!
+            </p>
+            <p className="text-sm text-muted-foreground">{result.email}</p>
+          </div>
         </div>
 
         <div className="flex items-center justify-center gap-8 py-6">
